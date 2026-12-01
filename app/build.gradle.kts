@@ -69,6 +69,11 @@ dependencies {
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("com.google.android.material:material:1.12.0")
     implementation("androidx.recyclerview:recyclerview:1.3.2")
+    // M1 pose spike only (debug build): the release APK gets no camera or ML Kit model yet.
+    debugImplementation("com.google.mlkit:pose-detection:18.0.0-beta5")
+    debugImplementation("androidx.camera:camera-camera2:1.5.3")
+    debugImplementation("androidx.camera:camera-lifecycle:1.5.3")
+    debugImplementation("androidx.camera:camera-view:1.5.3")
     testImplementation("junit:junit:4.13.2")
     // Real org.json implementation for unit tests (the android.jar one is stubbed).
     testImplementation("org.json:json:20240303")
