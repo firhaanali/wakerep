@@ -26,9 +26,11 @@ import fr.arichard.upupup.databinding.ActivityPoseSpikeBinding
 import fr.arichard.upupup.mission.pose.FpsMeter
 import fr.arichard.upupup.mission.pose.Joint
 import fr.arichard.upupup.mission.pose.PoseFrame
+import fr.arichard.upupup.mission.pose.PoseGeometry
 import fr.arichard.upupup.mission.pose.PoseLandmark
 import fr.arichard.upupup.mission.pose.PoseMath
 import java.util.Locale
+import java.util.concurrent.Executor
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import com.google.mlkit.vision.pose.PoseLandmark as MlKitLandmark
@@ -110,9 +112,8 @@ class PoseSpikeActivity : AppCompatActivity() {
             return
         }
         val rotation = proxy.imageInfo.rotationDegrees
-        val sideways = rotation == 90 || rotation == 270
-        val uprightWidth = if (sideways) proxy.height else proxy.width
-        val uprightHeight = if (sideways) proxy.width else proxy.height
+        val (uprightWidth, uprightHeight) =
+            PoseGeometry.uprightSize(proxy.width, proxy.height, rotation)
         val started = SystemClock.elapsedRealtime()
         detector.process(InputImage.fromMediaImage(media, rotation))
             .addOnSuccessListener(ContextCompat.getMainExecutor(this)) { pose ->
@@ -120,7 +121,8 @@ class PoseSpikeActivity : AppCompatActivity() {
                 val latency = SystemClock.elapsedRealtime() - started
                 onPose(toFrame(pose), uprightWidth, uprightHeight, latency)
             }
-            .addOnCompleteListener { proxy.close() }
+            // Close on the completing thread, not main: the next frame must not wait for UI work.
+            .addOnCompleteListener(Executor { it.run() }) { proxy.close() }
     }
 
     private fun onPose(frame: PoseFrame, width: Int, height: Int, latencyMs: Long) {

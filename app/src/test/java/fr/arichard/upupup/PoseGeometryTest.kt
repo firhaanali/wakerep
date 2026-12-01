@@ -28,4 +28,16 @@ class PoseGeometryTest {
         assertEquals(0f, x, 0.01f)
         assertEquals(-180f, y, 0.01f)
     }
+
+    @Test
+    fun uprightSizeKeepsLandscapeAt0And180() {
+        assertEquals(640 to 480, PoseGeometry.uprightSize(640, 480, 0))
+        assertEquals(640 to 480, PoseGeometry.uprightSize(640, 480, 180))
+    }
+
+    @Test
+    fun uprightSizeSwapsAt90And270() {
+        assertEquals(480 to 640, PoseGeometry.uprightSize(640, 480, 90))
+        assertEquals(480 to 640, PoseGeometry.uprightSize(640, 480, 270))
+    }
 }

@@ -2,6 +2,10 @@ package fr.arichard.upupup.mission.pose
 
 object PoseGeometry {
 
+    /** Size of the camera image once rotated upright, as ML Kit reports landmarks in. */
+    fun uprightSize(width: Int, height: Int, rotationDegrees: Int): Pair<Int, Int> =
+        if (rotationDegrees == 90 || rotationDegrees == 270) height to width else width to height
+
     /**
      * Maps a point of the upright camera image onto a view showing that image with
      * FILL_CENTER (uniform scale-to-cover, centred), like PreviewView's default.
