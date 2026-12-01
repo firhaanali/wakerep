@@ -130,4 +130,17 @@ class RepCounterTest {
         feed(reps(1, startMs = 12_000))
         assertEquals(1, counter.reps)
     }
+
+    @Test
+    fun sittingKicksNeverCount() {
+        // Seen standing first, then sits close to the camera and kicks straight legs out.
+        feed(timeline(175f to 0L, 175f to 1000L))
+        val kicks = (0 until 10).flatMap { i ->
+            timeline(
+                90f to 1000L + i * 2000, 175f to 2000L + i * 2000, 90f to 3000L + i * 2000,
+            ) { PoseFixtures.sittingFrame(it) }
+        }
+        feed(kicks)
+        assertEquals(0, counter.reps)
+    }
 }

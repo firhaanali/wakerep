@@ -38,6 +38,29 @@ object PoseFixtures {
         return landmarks.associateBy { it.joint }
     }
 
+    /**
+     * Seated side view, close to the camera: thighs horizontal on the seat, shanks at
+     * [kneeDeg] from the thigh (90° = feet on the floor, 180° = legs kicked straight out).
+     * Large enough (shoulder-to-ankle ≥ 50 % of the image) to pass the body-size gate.
+     */
+    fun sittingFrame(kneeDeg: Float, imageHeight: Int = IMAGE_HEIGHT): PoseFrame {
+        val l = 0.45f * imageHeight
+        val hipY = imageHeight * 0.4f
+        val rad = Math.toRadians(kneeDeg.toDouble())
+        val landmarks = mutableListOf<PoseLandmark>()
+        for ((left, hipX) in listOf(true to 40f, false to 60f)) {
+            val kneeX = hipX + l
+            val ankleX = kneeX - (l * cos(rad)).toFloat()
+            val ankleY = hipY + (l * sin(rad)).toFloat()
+            fun lm(joint: Joint, px: Float, py: Float) = PoseLandmark(joint, px, py, 0.95f)
+            landmarks += lm(if (left) Joint.LEFT_HIP else Joint.RIGHT_HIP, hipX, hipY)
+            landmarks += lm(if (left) Joint.LEFT_KNEE else Joint.RIGHT_KNEE, kneeX, hipY)
+            landmarks += lm(if (left) Joint.LEFT_ANKLE else Joint.RIGHT_ANKLE, ankleX, ankleY)
+            landmarks += lm(if (left) Joint.LEFT_SHOULDER else Joint.RIGHT_SHOULDER, hipX, hipY - 1.2f * l)
+        }
+        return landmarks.associateBy { it.joint }
+    }
+
     /** Knee angle interpolated linearly between (angleDeg, atMs) points, sampled at [fps]. */
     fun timeline(
         vararg points: Pair<Float, Long>,

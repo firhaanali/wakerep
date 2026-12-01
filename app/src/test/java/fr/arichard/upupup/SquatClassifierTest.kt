@@ -43,4 +43,11 @@ class SquatClassifierTest {
         classifier.reset()
         assertEquals(Position.DOWN, feed(80f, times = 1))
     }
+
+    @Test
+    fun sittingWithLegsStraightIsNotUp() {
+        var last: Position? = null
+        repeat(5) { last = classifier.classify(PoseFixtures.sittingFrame(175f)) }
+        assertNotEquals(Position.UP, last)
+    }
 }
