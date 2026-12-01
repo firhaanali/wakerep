@@ -2,8 +2,17 @@
 <resources>
     <string name="pose_spike_title">Test de pose WakeRep</string>
     <string name="pose_camera_needed">L’autorisation caméra est nécessaire pour le test de pose.</string>
-    <string name="pose_hud">%1$.0f ips · %2$d ms\nGenou G %3$s · D %4$s\nSquat : %5$s\nJumping jack : %6$s</string>
+    <string name="pose_hud">%1$.0f ips · %2$d ms\nGenou G %3$s · D %4$s\nSquat : %5$s\nJumping jack : %6$s\n%7$s</string>
     <string name="pose_all_visible">tout est visible</string>
     <string name="pose_missing">manque %1$s</string>
     <string name="pose_no_angle">–</string>
+    <string name="pose_reps">%1$d squats</string>
+    <string name="pose_status_ok">suivi</string>
+    <string name="pose_status_not_visible">Reculez : tout le corps doit être visible</string>
+    <string name="pose_status_too_far">Rapprochez-vous</string>
+    <string name="pose_reset">Réinitialiser</string>
+    <string name="pose_record">Enregistrer</string>
+    <string name="pose_stop">Arrêter</string>
+    <string name="pose_saved">Enregistré dans Téléchargements/%1$s</string>
+    <string name="pose_save_failed">Impossible d’enregistrer</string>
 </resources>
