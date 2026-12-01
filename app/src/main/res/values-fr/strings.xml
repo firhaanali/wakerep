@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Upupup</string>
+    <string name="app_name">WakeRep</string>
 
     <string name="tab_alarms">Alarmes</string>
     <string name="tab_timer">Minuteur</string>
@@ -53,7 +53,6 @@
     <string name="menu_test_routine">Lancer maintenant</string>
     <string name="menu_reset_default">Rétablir la valeur par défaut</string>
     <string name="menu_copy_version">Copier la version</string>
-    <string name="menu_open_releases">Ouvrir la page des versions</string>
 
     <string name="every_day">Tous les jours</string>
     <string name="weekdays">En semaine</string>
@@ -168,7 +167,7 @@
     <string name="upcoming_text">Sonne dans %1$d min · %2$s</string>
     <string name="stopwatch_notification_title">Chronomètre en cours</string>
 
-    <string name="exact_alarm_needed">Upupup a besoin de l\'autorisation « Alarmes et rappels » pour sonner à l\'heure exacte.</string>
+    <string name="exact_alarm_needed">WakeRep a besoin de l\'autorisation « Alarmes et rappels » pour sonner à l\'heure exacte.</string>
     <string name="grant">Autoriser</string>
     <string name="fullscreen_needed">Autorisez l\'affichage plein écran pour que l\'alarme puisse réveiller l\'écran.</string>
     <string name="overlay_needed">Autorisez « Superposition aux autres applis » pour que l\'écran d\'alarme apparaisse instantanément quand elle sonne — même téléphone verrouillé.</string>
@@ -183,24 +182,8 @@
     <string name="swipe_snooze_setting_summary">Sur l\'écran d\'alarme, balayez vers le haut au lieu d\'appuyer sur un bouton</string>
     <string name="mission_quiet_setting">Silence pendant la mission</string>
     <string name="mission_quiet_setting_summary">Le son et la vibration se coupent pendant la mission et reprennent si vous vous arrêtez — de plus en plus vite</string>
-    <string name="auto_update">Mises à jour automatiques</string>
-    <string name="auto_update_summary">Vérifie GitHub une fois par jour et télécharge en Wi-Fi</string>
-    <string name="beta_updates">Versions en avant-première</string>
-    <string name="beta_updates_summary">Recevez chaque nouvelle version dès sa sortie, avant qu’elle soit confirmée stable. Quelques bugs sont possibles.</string>
-    <string name="check_updates_now">Vérifier les mises à jour</string>
-    <string name="checking">Vérification…</string>
-    <string name="downloading">Téléchargement…</string>
-    <string name="install_now">Installer la mise à jour</string>
-    <string name="update_downloaded">Mise à jour v%1$s téléchargée et prête</string>
-    <string name="install_permission_needed">Autorisez Upupup à installer des mises à jour, puis réessayez.</string>
-    <string name="up_to_date">À jour (v%1$s)</string>
-    <string name="update_ready_title">Mise à jour v%1$s prête</string>
-    <string name="update_ready_text">Appuyez pour installer</string>
-    <string name="update_deferred">Mise à jour v%1$s trouvée — téléchargement en Wi-Fi</string>
-    <string name="update_error">Échec de la mise à jour : %1$s</string>
-    <string name="update_channel">Mises à jour</string>
     <string name="version_info">Version %1$s</string>
-    <string name="release_notes_title">Quoi de neuf dans Upupup ?</string>
+    <string name="release_notes_title">Quoi de neuf dans WakeRep ?</string>
     <string name="show_release_notes_setting">Afficher les nouveautés après les mises à jour</string>
     <string name="show_release_notes_setting_summary">Un bref résumé présente les changements, y compris ceux des versions ignorées</string>
     <string name="show_release_notes_next_time">Afficher les nouveautés après les prochaines mises à jour</string>

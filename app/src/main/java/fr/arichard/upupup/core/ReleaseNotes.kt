@@ -32,12 +32,12 @@ object ReleaseNotes {
     ): List<String> {
         if (lastSeen == null && freshInstall) return emptyList()
         val from = lastSeen ?: BASELINE_VERSION
-        if (!UpdateManager.isNewer(current, from)) return emptyList()
+        if (!AppVersion.isNewer(current, from)) return emptyList()
 
         return available
-            .filter { UpdateManager.isNewer(it, from) && !UpdateManager.isNewer(it, current) }
+            .filter { AppVersion.isNewer(it, from) && !AppVersion.isNewer(it, current) }
             .distinct()
-            .sortedWith { left, right -> UpdateManager.compareVersions(right, left) }
+            .sortedWith { left, right -> AppVersion.compare(right, left) }
     }
 
     /** Returns localized notes for all unseen versions, or none when the setting is disabled. */
@@ -45,7 +45,7 @@ object ReleaseNotes {
         val prefs = Prefs(context)
         if (!prefs.showReleaseNotes) return emptyList()
 
-        val current = UpdateManager.currentVersion(context)
+        val current = AppVersion.current(context)
         val freshInstall = try {
             val info = context.packageManager.getPackageInfo(context.packageName, 0)
             info.firstInstallTime == info.lastUpdateTime
@@ -67,6 +67,6 @@ object ReleaseNotes {
 
     /** Records the installed version after its notes have been dismissed or skipped. */
     fun markSeen(context: Context) {
-        Prefs(context).lastSeenVersion = UpdateManager.currentVersion(context)
+        Prefs(context).lastSeenVersion = AppVersion.current(context)
     }
 }

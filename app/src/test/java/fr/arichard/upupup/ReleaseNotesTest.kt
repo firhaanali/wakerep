@@ -1,7 +1,7 @@
 package fr.arichard.upupup
 
+import fr.arichard.upupup.core.AppVersion
 import fr.arichard.upupup.core.ReleaseNotes
-import fr.arichard.upupup.core.UpdateManager
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
 import org.junit.Assert.assertEquals
@@ -86,11 +86,11 @@ class ReleaseNotesTest {
         val versionMatch = Regex("""versionName\s*=\s*"([^"]+)"""").find(gradleText)
         assertFalse("app/build.gradle.kts must declare versionName", versionMatch == null)
         val versionName = requireNotNull(versionMatch).groupValues[1]
-        val newestNotesVersion = ReleaseNotes.versions.maxWithOrNull(UpdateManager::compareVersions)
+        val newestNotesVersion = ReleaseNotes.versions.maxWithOrNull(AppVersion::compare)
         assertTrue("Add notes for app version $versionName", newestNotesVersion != null)
         assertFalse(
             "Add notes for app version $versionName",
-            UpdateManager.isNewer(versionName, requireNotNull(newestNotesVersion)),
+            AppVersion.isNewer(versionName, requireNotNull(newestNotesVersion)),
         )
     }
 

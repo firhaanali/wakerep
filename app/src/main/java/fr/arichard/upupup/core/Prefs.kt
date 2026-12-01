@@ -11,15 +11,6 @@ class Prefs(context: Context) {
     private val prefs =
         context.applicationContext.getSharedPreferences("settings", Context.MODE_PRIVATE)
 
-    var autoUpdate: Boolean
-        get() = prefs.getBoolean("auto_update", true)
-        set(value) = prefs.edit().putBoolean("auto_update", value).apply()
-
-    /** Opt-in to every release, pre-releases included, instead of stable ones only. */
-    var betaUpdates: Boolean
-        get() = prefs.getBoolean("beta_updates", false)
-        set(value) = prefs.edit().putBoolean("beta_updates", value).apply()
-
     /** Minutes before an alarm rings to post a heads-up notification; 0 = off. */
     var preAlarmMinutes: Int
         get() = prefs.getInt("pre_alarm_minutes", 10)
@@ -47,14 +38,6 @@ class Prefs(context: Context) {
         get() = runCatching { Output.valueOf(prefs.getString("default_output", null) ?: "") }
             .getOrDefault(Output.AUTO)
         set(value) = prefs.edit().putString("default_output", value.name).apply()
-
-    var lastUpdateCheck: Long
-        get() = prefs.getLong("last_update_check", 0)
-        set(value) = prefs.edit().putLong("last_update_check", value).apply()
-
-    var updateDeferred: Boolean
-        get() = prefs.getBoolean("update_deferred", false)
-        set(value) = prefs.edit().putBoolean("update_deferred", value).apply()
 
     /** Show the release-notes popup after app updates. */
     var showReleaseNotes: Boolean

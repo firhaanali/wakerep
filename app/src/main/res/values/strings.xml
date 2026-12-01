@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Upupup</string>
+    <string name="app_name">WakeRep</string>
 
     <!-- Main screen -->
     <string name="tab_alarms">Alarms</string>
@@ -55,7 +55,6 @@
     <string name="menu_test_routine">Run it now</string>
     <string name="menu_reset_default">Reset to default</string>
     <string name="menu_copy_version">Copy version</string>
-    <string name="menu_open_releases">Open the releases page</string>
 
     <!-- Days -->
     <string name="every_day">Every day</string>
@@ -176,7 +175,7 @@
     <string name="stopwatch_notification_title">Stopwatch running</string>
 
     <!-- Permissions -->
-    <string name="exact_alarm_needed">Upupup needs the “Alarms &amp; reminders” permission so alarms ring exactly on time.</string>
+    <string name="exact_alarm_needed">WakeRep needs the “Alarms &amp; reminders” permission so alarms ring exactly on time.</string>
     <string name="grant">Grant</string>
     <string name="fullscreen_needed">Allow “Display over other apps while ringing” so the alarm can wake the screen.</string>
     <string name="overlay_needed">Allow “Display over other apps” so the alarm screen pops up instantly when it rings — even when the phone is locked.</string>
@@ -192,24 +191,8 @@
     <string name="swipe_snooze_setting_summary">On the ring screen, snooze with an upward swipe instead of a button</string>
     <string name="mission_quiet_setting">Silence while doing the mission</string>
     <string name="mission_quiet_setting_summary">Sound and vibration pause while you work and come back if you stop — sooner each time</string>
-    <string name="auto_update">Automatic updates</string>
-    <string name="auto_update_summary">Checks GitHub once a day and downloads new versions on Wi-Fi</string>
-    <string name="beta_updates">Early versions</string>
-    <string name="beta_updates_summary">Get every new version as soon as it is built, before it is confirmed stable. Expect the occasional bug.</string>
-    <string name="check_updates_now">Check for updates now</string>
-    <string name="checking">Checking…</string>
-    <string name="downloading">Downloading…</string>
-    <string name="install_now">Install update</string>
-    <string name="update_downloaded">Update v%1$s downloaded and ready</string>
-    <string name="install_permission_needed">Allow Upupup to install updates, then try again.</string>
-    <string name="up_to_date">Up to date (v%1$s)</string>
-    <string name="update_ready_title">Update v%1$s ready</string>
-    <string name="update_ready_text">Tap to install</string>
-    <string name="update_deferred">Update v%1$s found — will download on Wi-Fi</string>
-    <string name="update_error">Update failed: %1$s</string>
-    <string name="update_channel">App updates</string>
     <string name="version_info">Version %1$s</string>
-    <string name="release_notes_title">What’s new in Upupup</string>
+    <string name="release_notes_title">What’s new in WakeRep</string>
     <string name="show_release_notes_setting">Show release notes after updates</string>
     <string name="show_release_notes_setting_summary">A short summary lists what changed, including any versions you skipped</string>
     <string name="show_release_notes_next_time">Show release notes after future updates</string>

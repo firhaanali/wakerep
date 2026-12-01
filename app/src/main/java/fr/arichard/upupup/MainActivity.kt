@@ -39,7 +39,6 @@ import fr.arichard.upupup.core.TickingNotifications
 import fr.arichard.upupup.core.TimerController
 import fr.arichard.upupup.core.TimerStore
 import fr.arichard.upupup.core.UpcomingAlarm
-import fr.arichard.upupup.core.UpdateManager
 import fr.arichard.upupup.databinding.ActivityMainBinding
 import java.util.Calendar
 
@@ -114,10 +113,6 @@ class MainActivity : AppCompatActivity() {
         setupNavShortcuts()
         showReleaseNotesIfUpdated()
         requestNeededPermissions()
-
-        // Daily auto-update check, off the main thread. The application context keeps
-        // the worker from pinning this activity for the whole network round-trip.
-        Thread { UpdateManager.maybeDailyCheck(applicationContext) }.start()
     }
 
     override fun onRestoreInstanceState(savedInstanceState: Bundle) {

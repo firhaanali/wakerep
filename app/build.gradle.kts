@@ -11,7 +11,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "fr.arichard.upupup"
+        applicationId = "io.github.firhaanali.wakerep"
         minSdk = 26
         targetSdk = 34
         versionCode = 20

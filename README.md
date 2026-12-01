@@ -1,4 +1,13 @@
-# Upupup ⏰
+# WakeRep
+
+WakeRep is a fork of [Upupup](https://github.com/Purgator/Upupup) by Aymeric
+(@Purgator), licensed GPL-3.0. It adds camera-based movement missions (squats, jumping
+jacks) counted on-device with ML Kit Pose Detection. This fork is maintained by
+firhaanali and stays GPL-3.0. The original Upupup README follows.
+
+---
+
+## Upupup ⏰
 
 **A simple, lightweight alarm clock that will get you out of bed — guaranteed.**
 

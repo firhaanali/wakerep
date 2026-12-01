@@ -1,9 +1,14 @@
 # CLAUDE.md — project guide for AI assistants
 
-Upupup is a lightweight, free Android alarm-clock app (Kotlin + classic Views, no
-Compose/DI/Room) inspired by Alarmy: a guaranteed ring plus "wake-up missions" you must
-complete to stop the alarm. Owner: Aymeric (@Purgator), personal project, French user —
-every user-facing string exists in EN (`values/strings.xml`) and FR (`values-fr/`).
+WakeRep is a GPL-3.0 fork of Upupup (Purgator/Upupup, by Aymeric) maintained by
+firhaanali: a lightweight, free Android alarm-clock app (Kotlin + classic Views, no
+Compose/DI/Room) with "wake-up missions" you must complete to stop the alarm. The fork
+adds camera movement missions (squat, jumping jack) — see `PRD.md` (local, untracked).
+Every user-facing string exists in EN (`values/strings.xml`) and FR (`values-fr/`).
+
+Identity: `applicationId = io.github.firhaanali.wakerep`, app name WakeRep. The Kotlin
+package / `namespace` intentionally stays `fr.arichard.upupup` so upstream fixes merge
+cleanly (remote `upstream`, fetch only). Keep LICENSE and the Upupup attribution.
 
 ## Non-negotiable invariants
 
@@ -14,17 +19,11 @@ every user-facing string exists in EN (`values/strings.xml`) and FR (`values-fr/
 2. **Missions must not be cheatable.** Shake uses hysteresis + refractory
    (`ShakeDetector`: >3.2g trigger, <1.6g reset, 400ms window = one physical shake, one
    count). Steps rejects shake-spikes via a parallel accelerometer watch. If a mission's
-   sensor/permission is missing at ring time, fall back to shake — never to "just stop".
-3. **Auto-update contract.** `UpdateManager` polls
-   `api.github.com/repos/Purgator/Upupup/releases/latest` and matches the asset named
-   exactly **`Upupup.apk`** on a tag named **`vX.Y`**. Release process must keep both.
-   Two channels: by default the app only sees the release GitHub marks **latest** (never
-   a pre-release); with the "Early versions" opt-in (`Prefs.betaUpdates`, off by default)
-   it reads the release list and takes the highest version, pre-releases included.
-   **Every new release is published as a pre-release**; only the owner decides to promote
-   one to stable.
-4. Manual update checks download on ANY network; the Wi-Fi-only rule is for the
-   automatic daily check only.
+   sensor/permission is missing at ring time, fall back — never to "just stop". Sensor
+   missions fall back to shake; camera missions (squat, jumping jack) fall back to Math
+   (camera denied/failed, or no body detected for 60s).
+3. **No self-updater.** Upupup's GitHub updater was removed (no INTERNET permission;
+   all camera processing is on-device). Don't re-add network access without asking.
 
 ## Build / test / release
 
@@ -48,13 +47,7 @@ every user-facing string exists in EN (`values/strings.xml`) and FR (`values-fr/
 **Release steps** (owner asks for releases explicitly):
 1. Add concise, emoji-prefixed `release_notes_X_Y` arrays to `values/release_notes.xml` and `values-fr/release_notes.xml`, then register the version in `core/ReleaseNotes.kt`. `ReleaseNotesTest` enforces the registry, translations, and emoji prefix.
 2. Bump `versionCode` (+1) and `versionName` in `app/build.gradle.kts`; commit `🔖 Version X.Y`.
-3. `./gradlew assembleRelease`, push `master:main` (local branch is `master`, remote default is `main`).
-4. `gh release create vX.Y <apk renamed to Upupup.apk> --repo Purgator/Upupup --target main --title "Upupup X.Y" --notes "…" --prerelease`, using the English release-note items as the release body. Always `--prerelease`: it only reaches opted-in users.
-
-**Promote to stable** (only when the owner says a version is ready for everyone):
-`gh release edit vX.Y --repo Purgator/Upupup --prerelease=false --latest`. Nothing to
-rebuild; stable users get it at their next daily check. To pull a bad stable release back,
-`gh release edit vX.Y --repo Purgator/Upupup --prerelease` (GitHub's "latest" falls back to the previous stable).
+3. `./gradlew assembleRelease`; publish on the owner's own GitHub repo (no `origin` yet — ask).
 
 ## Conventions
 
@@ -81,7 +74,7 @@ rebuild; stable users get it at their next daily check. To pull a bad stable rel
 | `core/TimerStore.kt` / `StopwatchStore.kt` | Countdown & stopwatch persistence (stopwatch uses `elapsedRealtime`) |
 | `core/Prefs.kt` | App settings (swipe snooze, default output, pre-alarm lead, time-picker mode, release notes…) |
 | `core/RoutineRunner.kt` | After-stop routine: open app / TTS phrase / assistant query |
-| `core/UpdateManager.kt` + `ApkInstaller.kt` | GitHub-release self-update, stable or early-versions channel (PackageInstaller session, unknown-sources handling) |
+| `core/AppVersion.kt` | Installed version + dotted-version comparison |
 | `core/ReleaseNotes.kt` | Bundled per-version release notes and selection after updates |
 | `mission/ShakeDetector.kt`, `StepDetector.kt`, `MathMission.kt`, `MemoryMission.kt` | Mission engines |
 | `core/SwitchState.kt` | The alarm switch's three positions (off / skip next ring / on) and its tap cycle |
@@ -90,7 +83,7 @@ rebuild; stable users get it at their next daily check. To pull a bad stable rel
 | `LongPressMenu.kt` | `View.setLongPressMenu { actions }`: the popup behind every long-press shortcut |
 | `AlarmEditActivity.kt` | Editor: wheel-or-clock time picker, day toggles, mission bottom sheet (illustrated cards + chips + "Try it" preview), snooze/output/routine dialogs, unsaved-changes diff dialog |
 | `RingActivity.kt` | Lock-screen ring UI: slide-to-stop (no mission) or big start-mission button; swipe-up-to-snooze (animated helper) or button; the five missions; shake fills screen bottom→top + haptic blip; preview mode via `EXTRA_PREVIEW_*` |
-| `SettingsActivity.kt` | Output default, time-picker style, pre-alarm lead, swipe snooze, auto-update, early-versions opt-in, release-notes preference + manual check/install |
+| `SettingsActivity.kt` | Output default, time-picker style, pre-alarm lead, swipe snooze, mission quiet, release-notes preference |
 
 ## UX decisions already settled (don't relitigate)
 
@@ -115,7 +108,7 @@ rebuild; stable users get it at their next daily check. To pull a bad stable rel
 ## Known sharp edges
 
 - `RingActivity` is `singleInstance`; previews convert to a real ring via `onNewIntent`.
-- Notification ids: 1 ring, 2 update, 3 timer, 4 stopwatch, 100+ pre-alarm / snoozed heads-ups.
+- Notification ids: 1 ring, 3 timer, 4 stopwatch, 100+ pre-alarm / snoozed heads-ups.
 - A skipped occurrence is `skip_until_<id>` in `AlarmStore` (for a cancelled snooze it holds the snooze time, so no regular occurrence is lost); always compute the real next ring with `AlarmStore.nextRing()`, not `Alarm.nextTrigger()`.
 - The ringing notification reposts itself from its delete intent (Android 14+ lets users swipe ongoing notifications).
 - `AlarmService.stopRinging()` restores the user's alarm-stream volume — keep symmetric.

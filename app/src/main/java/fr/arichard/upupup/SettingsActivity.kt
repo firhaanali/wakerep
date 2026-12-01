@@ -3,15 +3,12 @@ package fr.arichard.upupup
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import fr.arichard.upupup.core.Prefs
-import fr.arichard.upupup.core.UpdateManager
+import fr.arichard.upupup.core.AppVersion
 import fr.arichard.upupup.databinding.ActivitySettingsBinding
 
 class SettingsActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivitySettingsBinding
-
-    /** Version whose APK is downloaded and waiting behind the Install button. */
-    private var readyVersion: String? = null
 
     override fun onResume() {
         super.onResume()
@@ -68,64 +65,20 @@ class SettingsActivity : AppCompatActivity() {
         binding.missionQuietSwitch.setOnCheckedChangeListener { _, checked ->
             prefs.missionQuiet = checked
         }
-        binding.autoUpdateSwitch.isChecked = prefs.autoUpdate
-        binding.autoUpdateSwitch.setOnCheckedChangeListener { _, checked ->
-            prefs.autoUpdate = checked
-        }
-        binding.betaUpdatesSwitch.isChecked = prefs.betaUpdates
-        binding.betaUpdatesSwitch.setOnCheckedChangeListener { _, checked ->
-            prefs.betaUpdates = checked
-            // Whatever was found or downloaded belongs to the other channel.
-            readyVersion = null
-            binding.installButton.visibility = android.view.View.GONE
-            binding.updateStatus.text = ""
-            Thread { UpdateManager.onChannelChanged(applicationContext) }.start()
-        }
         binding.releaseNotesSwitch.isChecked = prefs.showReleaseNotes
         binding.releaseNotesSwitch.setOnCheckedChangeListener { _, checked ->
             prefs.showReleaseNotes = checked
         }
 
         binding.versionText.text =
-            getString(R.string.version_info, UpdateManager.currentVersion(this))
+            getString(R.string.version_info, AppVersion.current(this))
         binding.versionText.setLongPressMenu {
             listOf(
                 MenuAction(getString(R.string.release_notes_title)) { showAllReleaseNotes() },
                 MenuAction(getString(R.string.menu_copy_version)) {
-                    copyToClipboard("Upupup " + UpdateManager.currentVersion(this))
-                },
-                MenuAction(getString(R.string.menu_open_releases)) {
-                    runCatching {
-                        startActivity(
-                            android.content.Intent(
-                                android.content.Intent.ACTION_VIEW,
-                                android.net.Uri.parse(RELEASES_URL)
-                            )
-                        )
-                    }
+                    copyToClipboard(getString(R.string.app_name) + " " + AppVersion.current(this))
                 },
             )
-        }
-
-        // A manual check downloads on ANY network — the Wi-Fi-only rule applies to the
-        // automatic daily check, not to the user asking explicitly.
-        binding.checkNowButton.setOnClickListener {
-            binding.updateStatus.text = getString(R.string.checking)
-            binding.checkNowButton.isEnabled = false
-            binding.installButton.visibility = android.view.View.GONE
-            Thread {
-                val result = UpdateManager.check(applicationContext, allowDownload = true) {
-                    runOnUiThread {
-                        if (isDestroyed) return@runOnUiThread
-                        binding.updateStatus.text = getString(R.string.downloading)
-                    }
-                }
-                runOnUiThread { if (!isDestroyed) showCheckResult(result) }
-            }.start()
-        }
-
-        binding.installButton.setOnClickListener {
-            readyVersion?.let { UpdateManager.install(this, it) }
         }
     }
 
@@ -209,25 +162,8 @@ class SettingsActivity : AppCompatActivity() {
         }
     }
 
-    private fun showCheckResult(result: UpdateManager.Result) {
-        binding.checkNowButton.isEnabled = true
-        binding.updateStatus.text = when (result.status) {
-            UpdateManager.Status.UP_TO_DATE ->
-                getString(R.string.up_to_date, UpdateManager.currentVersion(this))
-            UpdateManager.Status.UPDATE_READY -> {
-                readyVersion = result.version
-                binding.installButton.visibility = android.view.View.VISIBLE
-                getString(R.string.update_downloaded, result.version)
-            }
-            UpdateManager.Status.UPDATE_DEFERRED ->
-                getString(R.string.update_deferred, result.version ?: "?")
-            UpdateManager.Status.ERROR ->
-                getString(R.string.update_error, result.detail ?: "?")
-        }
-    }
 
     private companion object {
-        const val RELEASES_URL = "https://github.com/Purgator/Upupup/releases"
         const val DEFAULT_PRE_ALARM_MINUTES = 10
     }
 }
