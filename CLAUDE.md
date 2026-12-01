@@ -46,13 +46,14 @@ cleanly (remote `upstream`, fetch only). Keep LICENSE and the Upupup attribution
 
 **Release steps** (owner asks for releases explicitly):
 1. Add concise, emoji-prefixed `release_notes_X_Y` arrays to `values/release_notes.xml` and `values-fr/release_notes.xml`, then register the version in `core/ReleaseNotes.kt`. `ReleaseNotesTest` enforces the registry, translations, and emoji prefix.
-2. Bump `versionCode` (+1) and `versionName` in `app/build.gradle.kts`; commit `🔖 Version X.Y`.
+2. Bump `versionCode` (+1) and `versionName` in `app/build.gradle.kts`; commit `Version X.Y`.
 3. `./gradlew assembleRelease`; publish on the owner's own GitHub repo (no `origin` yet — ask).
 
 ## Conventions
 
-- **Gitmoji commit messages** (🎉 ✨ 🐛 💄 🔊 ✅ 📝 🔖 ⚡ 🚨 …), one logical feature per
-  commit, imperative summary.
+- **Plain-text commit messages**: imperative summary, no gitmoji or emoji (this fork's
+  rule; upstream Upupup history keeps its gitmoji). One logical feature per commit.
+  No AI co-author trailers.
 - Small, dependency-light code. Persistence = JSON in `SharedPreferences` (no DB).
 - Every new user-facing string goes to both `values/strings.xml` and `values-fr/`.
 - Add/adjust unit tests for pure logic (trigger math, JSON round-trip + legacy
