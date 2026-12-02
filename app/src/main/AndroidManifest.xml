@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Exact alarms: USE_EXACT_ALARM is granted automatically to alarm-clock apps on
          Android 13+; SCHEDULE_EXACT_ALARM covers Android 12 (user-grantable). -->
@@ -11,6 +12,14 @@
     <!-- Steps wake-up mission (hardware step detector). -->
     <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Squat wake-up mission: front camera, frames analysed on-device and never stored. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.camera.front"
+        android:required="false" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Android 16+ Live Updates: timer/stopwatch chip in the status bar + lock screen. -->
     <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
@@ -21,6 +30,13 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- ML Kit's bundled pose model works offline; its telemetry library asks for INTERNET.
+         The app has no network access (CLAUDE.md invariant 3), so telemetry never leaves.
+         ACCESS_NETWORK_STATE stays: its upload job uses a network constraint, which
+         JobScheduler refuses without that permission. -->
+    <uses-permission
+        android:name="android.permission.INTERNET"
+        tools:node="remove" />
 
     <!-- List launchable apps for the after-alarm routine picker (Android 11+). -->
     <queries>
@@ -68,6 +84,7 @@
              taskAffinity keep it out of the user's app history / back stack. -->
         <activity
             android:name=".RingActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize"
             android:excludeFromRecents="true"
             android:exported="false"
             android:launchMode="singleInstance"

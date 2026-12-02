@@ -15,6 +15,24 @@
         android:layout_gravity="bottom"
         android:background="@color/ring_fill" />
 
+    <!-- Squat mission: front camera preview with the detected skeleton on top -->
+    <FrameLayout
+        android:id="@+id/pose_container"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone">
+
+        <androidx.camera.view.PreviewView
+            android:id="@+id/pose_preview"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <fr.arichard.upupup.mission.SkeletonView
+            android:id="@+id/pose_skeleton"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+    </FrameLayout>
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
@@ -79,6 +97,40 @@
                 android:textColor="@color/ring_accent"
                 android:textSize="88sp"
                 tools:text="15" />
+        </LinearLayout>
+
+        <!-- Squat mission: "7 / 15" and a positioning hint -->
+        <LinearLayout
+            android:id="@+id/pose_info"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/pose_progress"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-thin"
+                android:shadowColor="#CC000000"
+                android:shadowRadius="8"
+                android:textColor="@color/ring_accent"
+                android:textSize="88sp"
+                tools:text="7 / 15" />
+
+            <TextView
+                android:id="@+id/pose_status"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="#99000000"
+                android:gravity="center"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="6dp"
+                android:textColor="@android:color/white"
+                android:textSize="18sp"
+                tools:text="Step back: whole body must be visible" />
         </LinearLayout>
 
         <!-- Math mission -->

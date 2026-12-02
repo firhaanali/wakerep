@@ -5,7 +5,7 @@ import org.json.JSONObject
 import java.util.Calendar
 
 /** Wake-up mission required to stop the alarm. */
-enum class Mission { NONE, SHAKE, MATH, TYPING, STEPS, MEMORY }
+enum class Mission { NONE, SHAKE, MATH, TYPING, STEPS, MEMORY, SQUAT }
 
 /**
  * Where the alarm sound is routed. [DEFAULT] means "follow the app-wide setting";

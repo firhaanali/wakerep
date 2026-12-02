@@ -22,8 +22,13 @@ import fr.arichard.upupup.core.Mission
 import fr.arichard.upupup.databinding.ActivityRingBinding
 import fr.arichard.upupup.mission.MathMission
 import fr.arichard.upupup.mission.MemoryMission
+import fr.arichard.upupup.mission.MissionFallback
+import fr.arichard.upupup.mission.PoseMission
 import fr.arichard.upupup.mission.ShakeDetector
 import fr.arichard.upupup.mission.StepDetector
+import fr.arichard.upupup.mission.pose.BodyWatchdog
+import fr.arichard.upupup.mission.pose.FrameStatus
+import fr.arichard.upupup.mission.pose.PoseFrame
 import java.lang.ref.WeakReference
 
 /**
@@ -56,6 +61,25 @@ class RingActivity : AppCompatActivity() {
 
     private var phrases: List<String> = emptyList()
     private var phrasesTyped = 0
+
+    private var poseMission: PoseMission? = null
+    private var bodyWatchdog: BodyWatchdog? = null
+
+    /** Body visible but no rep counted for this long: counting isn't working here. */
+    private var repWatchdog: BodyWatchdog? = null
+    private var squatTarget = 0
+    private var squatReps = 0
+    private val watchdogTick = object : Runnable {
+        override fun run() {
+            val body = bodyWatchdog ?: return
+            val now = android.os.SystemClock.elapsedRealtime()
+            when {
+                body.expired(now) -> fallBackToMath(R.string.squat_fallback_no_body)
+                repWatchdog?.expired(now) == true -> fallBackToMath(R.string.squat_fallback_no_reps)
+                else -> handler.postDelayed(this, 1_000)
+            }
+        }
+    }
 
     private var memorySequence: List<Int> = emptyList()
     private var memoryPosition = 0
@@ -127,6 +151,7 @@ class RingActivity : AppCompatActivity() {
         Mission.MATH -> R.drawable.ic_mission_math
         Mission.TYPING -> R.drawable.ic_mission_typing
         Mission.STEPS -> R.drawable.ic_mission_steps
+        Mission.SQUAT -> R.drawable.ic_mission_squat
         Mission.MEMORY, Mission.NONE -> R.drawable.ic_mission_memory
     }
 
@@ -220,6 +245,7 @@ class RingActivity : AppCompatActivity() {
             Mission.TYPING -> setupTyping(level.coerceIn(1, 3))
             Mission.STEPS -> setupSteps(level.coerceAtLeast(10))
             Mission.MEMORY -> setupMemory(level.coerceIn(1, 3))
+            Mission.SQUAT -> setupSquat(level.coerceIn(5, 50))
             Mission.NONE -> Unit
         }
     }
@@ -391,6 +417,8 @@ class RingActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         missionScreenResumed = true
+        bodyWatchdog?.resume(android.os.SystemClock.elapsedRealtime())
+        repWatchdog?.resume(android.os.SystemClock.elapsedRealtime())
         startSensors()
     }
 
@@ -409,6 +437,8 @@ class RingActivity : AppCompatActivity() {
 
     override fun onPause() {
         missionScreenResumed = false
+        bodyWatchdog?.pause(android.os.SystemClock.elapsedRealtime())
+        repWatchdog?.pause(android.os.SystemClock.elapsedRealtime())
         val sensors = getSystemService(SensorManager::class.java)
         shakeDetector?.stop(sensors)
         stepDetector?.stop(sensors)
@@ -417,6 +447,76 @@ class RingActivity : AppCompatActivity() {
             lastMissionPingAt = 0L
         }
         super.onPause()
+    }
+
+    // ---- Squat mission: camera pose detection, Math when the camera can't be used ----
+
+    private fun setupSquat(target: Int) {
+        val granted = checkSelfPermission(android.Manifest.permission.CAMERA) ==
+            PackageManager.PERMISSION_GRANTED
+        if (MissionFallback.forSquat(granted) == Mission.MATH) {
+            fallBackToMath(R.string.squat_fallback_math)
+            return
+        }
+        squatTarget = target
+        squatReps = 0
+        binding.poseContainer.visibility = View.VISIBLE
+        binding.poseInfo.visibility = View.VISIBLE
+        binding.poseProgress.text = getString(R.string.squat_progress, 0, target)
+        binding.poseStatus.text = getString(R.string.squat_instruction)
+        val now = android.os.SystemClock.elapsedRealtime()
+        bodyWatchdog = BodyWatchdog().also { it.start(now) }
+        repWatchdog = BodyWatchdog(timeoutMs = NO_REP_TIMEOUT_MS).also { it.start(now) }
+        poseMission = PoseMission(this, binding.posePreview, ::onSquatFrame) {
+            fallBackToMath(R.string.squat_fallback_math)
+        }
+            .also { it.start() }
+        handler.postDelayed(watchdogTick, 1_000)
+    }
+
+    private fun onSquatFrame(frame: PoseFrame, width: Int, height: Int, status: FrameStatus, reps: Int) {
+        // Landmarks are already in preview coordinates: draw 1:1, no extra mirroring.
+        binding.poseSkeleton.show(frame.ifEmpty { null }, width, height, mirror = false)
+        if (status != FrameStatus.BODY_NOT_VISIBLE) {
+            bodyWatchdog?.onBodySeen(android.os.SystemClock.elapsedRealtime())
+        }
+        binding.poseStatus.text = getString(
+            when (status) {
+                FrameStatus.BODY_NOT_VISIBLE -> R.string.pose_status_not_visible
+                FrameStatus.TOO_FAR -> R.string.pose_status_too_far
+                FrameStatus.OK, FrameStatus.COUNTED -> R.string.squat_instruction
+            }
+        )
+        if (reps <= squatReps) return
+        squatReps = reps
+        repWatchdog?.onBodySeen(android.os.SystemClock.elapsedRealtime())
+        binding.poseProgress.text = getString(R.string.squat_progress, reps, squatTarget)
+        blip()
+        reportMissionActivity()
+        if (reps >= squatTarget) {
+            closeSquat()
+            stopAlarm()
+        }
+    }
+
+    /**
+     * Camera denied or failing, no body for 60 s, or no rep for 2 min: the alarm still
+     * needs a real mission.
+     */
+    private fun fallBackToMath(reason: Int) {
+        closeSquat()
+        binding.poseContainer.visibility = View.GONE
+        binding.poseInfo.visibility = View.GONE
+        Toast.makeText(this, reason, Toast.LENGTH_LONG).show()
+        setupMath(MissionFallback.MATH_LEVEL)
+    }
+
+    private fun closeSquat() {
+        handler.removeCallbacks(watchdogTick)
+        bodyWatchdog = null
+        repWatchdog = null
+        poseMission?.close()
+        poseMission = null
     }
 
     // ---- Math mission ----
@@ -581,6 +681,7 @@ class RingActivity : AppCompatActivity() {
     // ---- Plumbing ----
 
     override fun onDestroy() {
+        closeSquat()
         handler.removeCallbacksAndMessages(null)
         swipeHelperAnimator?.cancel()
         swipeHelperAnimator = null
@@ -591,6 +692,7 @@ class RingActivity : AppCompatActivity() {
     companion object {
         private var instance: WeakReference<RingActivity>? = null
         private const val MISSION_PING_INTERVAL_MS = 2_000L
+        private const val NO_REP_TIMEOUT_MS = 120_000L
 
         private val TILE_IDLE = Color.parseColor("#2E3560")
         private val TILE_SHOW = Color.parseColor("#FF8F2E")
