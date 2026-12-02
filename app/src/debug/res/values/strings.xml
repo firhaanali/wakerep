@@ -2,8 +2,17 @@
 <resources>
     <string name="pose_spike_title">WakeRep pose test</string>
     <string name="pose_camera_needed">Camera permission is needed for the pose test.</string>
-    <string name="pose_hud">%1$.0f fps · %2$d ms\nKnee L %3$s · R %4$s\nSquat: %5$s\nJumping jack: %6$s</string>
+    <string name="pose_hud">%1$.0f fps · %2$d ms\nKnee L %3$s · R %4$s\nSquat: %5$s\nJumping jack: %6$s\n%7$s</string>
     <string name="pose_all_visible">all visible</string>
     <string name="pose_missing">missing %1$s</string>
     <string name="pose_no_angle">–</string>
+    <string name="pose_reps">%1$d squats</string>
+    <string name="pose_status_ok">tracking</string>
+    <string name="pose_status_not_visible">Step back: whole body must be visible</string>
+    <string name="pose_status_too_far">Come closer</string>
+    <string name="pose_reset">Reset</string>
+    <string name="pose_record">Record</string>
+    <string name="pose_stop">Stop</string>
+    <string name="pose_saved">Saved to Downloads/%1$s</string>
+    <string name="pose_save_failed">Could not save the recording</string>
 </resources>
