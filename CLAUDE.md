@@ -78,12 +78,15 @@ cleanly (remote `upstream`, fetch only). Keep LICENSE and the Upupup attribution
 | `core/AppVersion.kt` | Installed version + dotted-version comparison |
 | `core/ReleaseNotes.kt` | Bundled per-version release notes and selection after updates |
 | `mission/ShakeDetector.kt`, `StepDetector.kt`, `MathMission.kt`, `MemoryMission.kt` | Mission engines |
+| `mission/PoseMission.kt` | Squat mission engine: front camera via CameraX `MlKitAnalyzer` (landmarks in preview coordinates) + ML Kit pose (bundled, offline) + `RepCounter`; reports frames/reps and camera failure |
+| `mission/pose/*` | Pure pose logic (JVM-tested): joint angles, `SquatClassifier`, `RepCounter` (UP→DOWN→UP, 0.6 s min, visibility and size gates), `BodyWatchdog` (60 s), `PoseCsv` recordings |
+| `mission/MissionFallback.kt`, `mission/SkeletonView.kt` | Camera mission → Math fallback rule; skeleton overlay |
 | `core/SwitchState.kt` | The alarm switch's three positions (off / skip next ring / on) and its tap cycle |
 | `MainActivity.kt` | Bottom nav: Alarms (list + fixed 40dp next-ring banner) / Timer (preset +time buttons) / Stopwatch; switch tap cycle + snackbar undo; long-press menus; permission onboarding; 1s ticker |
 | `TriStateSwitch.kt` | Custom-drawn three-position switch on alarm cards (display only; the owner decides the next state) |
 | `LongPressMenu.kt` | `View.setLongPressMenu { actions }`: the popup behind every long-press shortcut |
 | `AlarmEditActivity.kt` | Editor: wheel-or-clock time picker, day toggles, mission bottom sheet (illustrated cards + chips + "Try it" preview), snooze/output/routine dialogs, unsaved-changes diff dialog |
-| `RingActivity.kt` | Lock-screen ring UI: slide-to-stop (no mission) or big start-mission button; swipe-up-to-snooze (animated helper) or button; the five missions; shake fills screen bottom→top + haptic blip; preview mode via `EXTRA_PREVIEW_*` |
+| `RingActivity.kt` | Lock-screen ring UI: slide-to-stop (no mission) or big start-mission button; swipe-up-to-snooze (animated helper) or button; the six missions (squat shows camera + skeleton + "7 / 15"); shake fills screen bottom→top + haptic blip; preview mode via `EXTRA_PREVIEW_*` |
 | `SettingsActivity.kt` | Output default, time-picker style, pre-alarm lead, swipe snooze, mission quiet, release-notes preference |
 
 ## UX decisions already settled (don't relitigate)
@@ -117,5 +120,12 @@ cleanly (remote `upstream`, fetch only). Keep LICENSE and the Upupup attribution
   `AlarmEditActivity.currentDraft()` via `clearFocus()`.
 - Shake feel is tuned by three constants in `ShakeDetector`; the owner tests on a real
   device and gives feedback — expect requests to retune.
+- Squat mission: the camera permission is asked in the editor, never on the ring screen.
+  At ring time no permission, camera failure, 30 consecutive detection failures or 60 s
+  without a body → Math level 2. ML Kit's telemetry `INTERNET` permission is stripped in
+  the manifest (`tools:node="remove"`); `ACCESS_NETWORK_STATE` stays for its JobScheduler.
+- Release ships only `arm64-v8a` + `armeabi-v7a` with compressed native libs (~18 MB APK).
+- The debug build adds a "WakeRep pose test" launcher (`app/src/debug/`) with live squat
+  count and landmark CSV recording; recordings go to `src/test/resources/pose/`.
 - OEM battery managers (Xiaomi…) may delay the pre-alarm (`setExactAndAllowWhileIdle`);
   the real alarm is unaffected (`setAlarmClock`).
