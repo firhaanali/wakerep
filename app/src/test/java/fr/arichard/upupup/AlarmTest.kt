@@ -112,6 +112,14 @@ class AlarmTest {
     }
 
     @Test
+    fun `squat mission round-trips through json`() {
+        val alarm = Alarm(id = 7, hour = 6, minute = 0, mission = Mission.SQUAT, missionLevel = 15)
+        val back = Alarm.fromJson(alarm.toJson())
+        assertEquals(Mission.SQUAT, back.mission)
+        assertEquals(15, back.missionLevel)
+    }
+
+    @Test
     fun `json defaults survive missing fields`() {
         val alarm = Alarm.fromJson(org.json.JSONObject("""{"id":1,"hour":7,"minute":0}"""))
         assertEquals(Mission.NONE, alarm.mission)

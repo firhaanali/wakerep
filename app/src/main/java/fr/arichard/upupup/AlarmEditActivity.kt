@@ -198,7 +198,7 @@ class AlarmEditActivity : AppCompatActivity() {
                     )
                     MenuAction(missionName(picked)) {
                         draft = picked
-                        if (picked.mission == Mission.STEPS) requestActivityRecognitionIfNeeded()
+                        requestPermissionFor(picked.mission)
                         updateValues()
                     }
                 }
@@ -508,6 +508,7 @@ class AlarmEditActivity : AppCompatActivity() {
         MissionChoice(Mission.TYPING, R.drawable.ic_mission_typing, R.string.mission_typing),
         MissionChoice(Mission.STEPS, R.drawable.ic_mission_steps, R.string.mission_steps),
         MissionChoice(Mission.MEMORY, R.drawable.ic_mission_memory, R.string.mission_memory),
+        MissionChoice(Mission.SQUAT, R.drawable.ic_mission_squat, R.string.mission_squat),
     )
 
     /** Selectable difficulty/amount per mission: value → chip label. */
@@ -516,6 +517,7 @@ class AlarmEditActivity : AppCompatActivity() {
         Mission.SHAKE -> listOf(10, 20, 30, 50, 100).map { it to "$it" }
         Mission.STEPS -> listOf(10, 20, 30, 50).map { it to "$it" }
         Mission.TYPING -> listOf(1, 2, 3).map { it to "$it" }
+        Mission.SQUAT -> listOf(5, 10, 15, 20, 30, 50).map { it to "$it" }
         Mission.MATH, Mission.MEMORY -> listOf(
             1 to getString(R.string.math_easy),
             2 to getString(R.string.math_medium),
@@ -528,6 +530,7 @@ class AlarmEditActivity : AppCompatActivity() {
         Mission.SHAKE -> 30
         Mission.STEPS -> 20
         Mission.TYPING -> 1
+        Mission.SQUAT -> 15
         Mission.MATH, Mission.MEMORY -> 2
     }
 
@@ -631,11 +634,34 @@ class AlarmEditActivity : AppCompatActivity() {
 
         sheet.missionOk.setOnClickListener {
             draft = draft.copy(mission = selected, missionLevel = level)
-            if (selected == Mission.STEPS) requestActivityRecognitionIfNeeded()
+            requestPermissionFor(selected)
             updateValues()
             dialog.dismiss()
         }
         dialog.show()
+    }
+
+    private fun requestPermissionFor(mission: Mission) {
+        when (mission) {
+            Mission.STEPS -> requestActivityRecognitionIfNeeded()
+            Mission.SQUAT -> requestCameraIfNeeded()
+            else -> Unit
+        }
+    }
+
+    /**
+     * The squat mission needs the camera. Asked here, never on the ring screen: without it
+     * the alarm falls back to Math (PRD F5).
+     */
+    private fun requestCameraIfNeeded() {
+        if (checkSelfPermission(android.Manifest.permission.CAMERA)
+            != android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) {
+            Toast.makeText(this, R.string.squat_permission, Toast.LENGTH_LONG).show()
+            androidx.core.app.ActivityCompat.requestPermissions(
+                this, arrayOf(android.Manifest.permission.CAMERA), 3
+            )
+        }
     }
 
     /** The steps mission needs the activity-recognition runtime permission on Android 10+. */
@@ -835,6 +861,7 @@ class AlarmEditActivity : AppCompatActivity() {
         Mission.MEMORY -> getString(
             R.string.mission_memory_desc, AlarmAdapter.mathLevelName(this, alarm.missionLevel)
         )
+        Mission.SQUAT -> getString(R.string.mission_squat_desc, alarm.missionLevel)
     }
 
     private fun snoozeName(alarm: Alarm): String = if (alarm.snoozeMinutes == 0) {

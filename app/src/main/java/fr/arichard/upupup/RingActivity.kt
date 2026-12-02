@@ -127,6 +127,7 @@ class RingActivity : AppCompatActivity() {
         Mission.MATH -> R.drawable.ic_mission_math
         Mission.TYPING -> R.drawable.ic_mission_typing
         Mission.STEPS -> R.drawable.ic_mission_steps
+        Mission.SQUAT -> R.drawable.ic_mission_squat
         Mission.MEMORY, Mission.NONE -> R.drawable.ic_mission_memory
     }
 
@@ -220,6 +221,8 @@ class RingActivity : AppCompatActivity() {
             Mission.TYPING -> setupTyping(level.coerceIn(1, 3))
             Mission.STEPS -> setupSteps(level.coerceAtLeast(10))
             Mission.MEMORY -> setupMemory(level.coerceIn(1, 3))
+            // Until the camera mission lands, a squat alarm still requires a real mission.
+            Mission.SQUAT -> setupMath(fr.arichard.upupup.mission.MissionFallback.MATH_LEVEL)
             Mission.NONE -> Unit
         }
     }
