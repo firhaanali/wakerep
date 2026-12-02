@@ -84,6 +84,7 @@
              taskAffinity keep it out of the user's app history / back stack. -->
         <activity
             android:name=".RingActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize"
             android:excludeFromRecents="true"
             android:exported="false"
             android:launchMode="singleInstance"

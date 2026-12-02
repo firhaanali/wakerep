@@ -94,14 +94,22 @@ class PoseMission(
         }, mainExecutor)
     }
 
+    /**
+     * Never throws: a crash here would take the alarm service down with the ring screen.
+     * Unbind first: clearing the analyzer on a still-bound controller makes CameraX
+     * rebind the camera, which can throw on the main thread.
+     */
     fun close() {
         if (closed) return
         closed = true
-        controller.clearImageAnalysisAnalyzer()
-        controller.unbind()
-        detector.close()
+        runCatching { controller.unbind() }.onFailure { log("unbind", it) }
+        runCatching { controller.clearImageAnalysisAnalyzer() }.onFailure { log("clear", it) }
+        runCatching { detector.close() }.onFailure { log("detector", it) }
         analysisExecutor.shutdown()
     }
+
+    private fun log(step: String, error: Throwable) =
+        Log.w(TAG, "close $step: ${error.javaClass.simpleName}: ${error.message}")
 
     private fun onPose(pose: Pose) {
         consecutiveFailures = 0

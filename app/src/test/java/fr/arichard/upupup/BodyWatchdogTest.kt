@@ -38,4 +38,13 @@ class BodyWatchdogTest {
         assertFalse(watchdog.expired(229_999))
         assertTrue(watchdog.expired(230_000))
     }
+
+    @Test
+    fun customTimeoutIsHonoured() {
+        val noProgress = BodyWatchdog(timeoutMs = 120_000L)
+        noProgress.start(0)
+        noProgress.onBodySeen(100_000)
+        assertFalse(noProgress.expired(219_999))
+        assertTrue(noProgress.expired(220_000))
+    }
 }

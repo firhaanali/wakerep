@@ -121,8 +121,10 @@ cleanly (remote `upstream`, fetch only). Keep LICENSE and the Upupup attribution
 - Shake feel is tuned by three constants in `ShakeDetector`; the owner tests on a real
   device and gives feedback — expect requests to retune.
 - Squat mission: the camera permission is asked in the editor, never on the ring screen.
-  At ring time no permission, camera failure, 30 consecutive detection failures or 60 s
-  without a body → Math level 2. ML Kit's telemetry `INTERNET` permission is stripped in
+  At ring time no permission, camera failure, 30 consecutive detection failures, 60 s
+  without a body or 2 min without a counted rep → Math level 2. `PoseMission.close()`
+  must never throw (unbind before clearing the analyzer). `RingActivity` handles
+  rotation itself (`configChanges`) so a rotating phone doesn't reset the count. ML Kit's telemetry `INTERNET` permission is stripped in
   the manifest (`tools:node="remove"`); `ACCESS_NETWORK_STATE` stays for its JobScheduler.
 - Release ships only `arm64-v8a` + `armeabi-v7a` with compressed native libs (~18 MB APK).
 - The debug build adds a "WakeRep pose test" launcher (`app/src/debug/`) with live squat

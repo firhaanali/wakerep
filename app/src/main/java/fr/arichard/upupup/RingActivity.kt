@@ -64,13 +64,20 @@ class RingActivity : AppCompatActivity() {
 
     private var poseMission: PoseMission? = null
     private var bodyWatchdog: BodyWatchdog? = null
+
+    /** Body visible but no rep counted for this long: counting isn't working here. */
+    private var repWatchdog: BodyWatchdog? = null
     private var squatTarget = 0
     private var squatReps = 0
     private val watchdogTick = object : Runnable {
         override fun run() {
-            val watchdog = bodyWatchdog ?: return
-            if (watchdog.expired(android.os.SystemClock.elapsedRealtime())) fallBackToMath()
-            else handler.postDelayed(this, 1_000)
+            val body = bodyWatchdog ?: return
+            val now = android.os.SystemClock.elapsedRealtime()
+            when {
+                body.expired(now) -> fallBackToMath(R.string.squat_fallback_no_body)
+                repWatchdog?.expired(now) == true -> fallBackToMath(R.string.squat_fallback_no_reps)
+                else -> handler.postDelayed(this, 1_000)
+            }
         }
     }
 
@@ -411,6 +418,7 @@ class RingActivity : AppCompatActivity() {
         super.onResume()
         missionScreenResumed = true
         bodyWatchdog?.resume(android.os.SystemClock.elapsedRealtime())
+        repWatchdog?.resume(android.os.SystemClock.elapsedRealtime())
         startSensors()
     }
 
@@ -430,6 +438,7 @@ class RingActivity : AppCompatActivity() {
     override fun onPause() {
         missionScreenResumed = false
         bodyWatchdog?.pause(android.os.SystemClock.elapsedRealtime())
+        repWatchdog?.pause(android.os.SystemClock.elapsedRealtime())
         val sensors = getSystemService(SensorManager::class.java)
         shakeDetector?.stop(sensors)
         stepDetector?.stop(sensors)
@@ -446,7 +455,7 @@ class RingActivity : AppCompatActivity() {
         val granted = checkSelfPermission(android.Manifest.permission.CAMERA) ==
             PackageManager.PERMISSION_GRANTED
         if (MissionFallback.forSquat(granted) == Mission.MATH) {
-            fallBackToMath()
+            fallBackToMath(R.string.squat_fallback_math)
             return
         }
         squatTarget = target
@@ -455,8 +464,12 @@ class RingActivity : AppCompatActivity() {
         binding.poseInfo.visibility = View.VISIBLE
         binding.poseProgress.text = getString(R.string.squat_progress, 0, target)
         binding.poseStatus.text = getString(R.string.squat_instruction)
-        bodyWatchdog = BodyWatchdog().also { it.start(android.os.SystemClock.elapsedRealtime()) }
-        poseMission = PoseMission(this, binding.posePreview, ::onSquatFrame) { fallBackToMath() }
+        val now = android.os.SystemClock.elapsedRealtime()
+        bodyWatchdog = BodyWatchdog().also { it.start(now) }
+        repWatchdog = BodyWatchdog(timeoutMs = NO_REP_TIMEOUT_MS).also { it.start(now) }
+        poseMission = PoseMission(this, binding.posePreview, ::onSquatFrame) {
+            fallBackToMath(R.string.squat_fallback_math)
+        }
             .also { it.start() }
         handler.postDelayed(watchdogTick, 1_000)
     }
@@ -476,6 +489,7 @@ class RingActivity : AppCompatActivity() {
         )
         if (reps <= squatReps) return
         squatReps = reps
+        repWatchdog?.onBodySeen(android.os.SystemClock.elapsedRealtime())
         binding.poseProgress.text = getString(R.string.squat_progress, reps, squatTarget)
         blip()
         reportMissionActivity()
@@ -485,18 +499,22 @@ class RingActivity : AppCompatActivity() {
         }
     }
 
-    /** Camera denied, failing, or no body for 60 s: the alarm still needs a real mission. */
-    private fun fallBackToMath() {
+    /**
+     * Camera denied or failing, no body for 60 s, or no rep for 2 min: the alarm still
+     * needs a real mission.
+     */
+    private fun fallBackToMath(reason: Int) {
         closeSquat()
         binding.poseContainer.visibility = View.GONE
         binding.poseInfo.visibility = View.GONE
-        Toast.makeText(this, R.string.squat_fallback_math, Toast.LENGTH_LONG).show()
+        Toast.makeText(this, reason, Toast.LENGTH_LONG).show()
         setupMath(MissionFallback.MATH_LEVEL)
     }
 
     private fun closeSquat() {
         handler.removeCallbacks(watchdogTick)
         bodyWatchdog = null
+        repWatchdog = null
         poseMission?.close()
         poseMission = null
     }
@@ -674,6 +692,7 @@ class RingActivity : AppCompatActivity() {
     companion object {
         private var instance: WeakReference<RingActivity>? = null
         private const val MISSION_PING_INTERVAL_MS = 2_000L
+        private const val NO_REP_TIMEOUT_MS = 120_000L
 
         private val TILE_IDLE = Color.parseColor("#2E3560")
         private val TILE_SHOW = Color.parseColor("#FF8F2E")
