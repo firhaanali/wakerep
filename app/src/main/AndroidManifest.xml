@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Exact alarms: USE_EXACT_ALARM is granted automatically to alarm-clock apps on
          Android 13+; SCHEDULE_EXACT_ALARM covers Android 12 (user-grantable). -->
@@ -29,6 +30,13 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- ML Kit's bundled pose model works offline; its telemetry library asks for INTERNET.
+         The app has no network access (CLAUDE.md invariant 3), so telemetry never leaves.
+         ACCESS_NETWORK_STATE stays: its upload job uses a network constraint, which
+         JobScheduler refuses without that permission. -->
+    <uses-permission
+        android:name="android.permission.INTERNET"
+        tools:node="remove" />
 
     <!-- List launchable apps for the after-alarm routine picker (Android 11+). -->
     <queries>
