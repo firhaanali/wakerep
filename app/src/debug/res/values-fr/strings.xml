@@ -8,8 +8,6 @@
     <string name="pose_no_angle">–</string>
     <string name="pose_reps">%1$d squats</string>
     <string name="pose_status_ok">suivi</string>
-    <string name="pose_status_not_visible">Reculez : tout le corps doit être visible</string>
-    <string name="pose_status_too_far">Rapprochez-vous</string>
     <string name="pose_reset">Réinitialiser</string>
     <string name="pose_record">Enregistrer</string>
     <string name="pose_stop">Arrêter</string>
