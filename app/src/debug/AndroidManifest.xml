@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug-only M1 pose spike: camera + ML Kit pose detection, not wired to alarms. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.camera.front"
+        android:required="false" />
+
+    <application>
+        <activity
+            android:name=".posespike.PoseSpikeActivity"
+            android:exported="true"
+            android:label="@string/pose_spike_title"
+            android:screenOrientation="portrait"
+            android:taskAffinity="fr.arichard.upupup.posespike"
+            android:theme="@style/Theme.Upupup">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
